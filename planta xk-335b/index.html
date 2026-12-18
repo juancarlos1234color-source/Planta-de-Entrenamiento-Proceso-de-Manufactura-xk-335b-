@@ -1,54 +1,477 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planta XK-335B | Repositorio Técnico - UMSA</title>
-    <script src="https://tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+    <title>Planta-de-Entrenamiento-Proceso-de-Manufactura-xk-335b | Ingeniería Electrónica - UMSA</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-header: rgba(255, 255, 255, 0.92);
+            --bg-input: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 12px 20px -3px rgba(37, 99, 235, 0.12);
+        }
 
-    <!-- Encabezado -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+        [data-theme="dark"] {
+            --bg-body: #0b1120;
+            --bg-card: #1e293b;
+            --bg-header: rgba(15, 23, 42, 0.92);
+            --bg-input: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --primary-soft: rgba(59, 130, 246, 0.15);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 20px -3px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        header {
+            background: var(--bg-header);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            word-break: break-word;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sync-badge {
+            font-size: 0.8rem;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .btn-icon {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.45rem 0.85rem;
+            border-radius: 0.6rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        main {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        .tech-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .tech-header {
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+            user-select: none;
+        }
+
+        .tech-header:hover { background: var(--primary-soft); }
+
+        .tech-content {
+            display: none;
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+
+        .tech-content.open { display: grid; }
+
+        .station-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.9rem;
+        }
+
+        .station-box h4 {
+            font-size: 0.88rem;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .station-box p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .search-card {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.25rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .filter-btn {
+            padding: 0.55rem 1rem;
+            border-radius: 0.65rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .file-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .file-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .ext-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.25rem 0.65rem;
+            border-radius: 0.45rem;
+            letter-spacing: 0.04em;
+        }
+
+        .ext-pdf { background: #fee2e2; color: #b91c1c; }
+        .ext-img { background: #e0e7ff; color: #3730a3; }
+        .ext-cad { background: #fef3c7; color: #92400e; }
+        .ext-plc { background: #d1fae5; color: #065f46; }
+        .ext-doc { background: #dbeafe; color: #1e40af; }
+        .ext-vid { background: #f3e8ff; color: #6b21a8; }
+        .ext-def { background: #e2e8f0; color: #334155; }
+
+        .file-meta { font-size: 0.78rem; color: var(--text-muted); }
+
+        .file-title {
+            font-size: 1rem;
+            font-weight: 700;
+            word-break: break-word;
+            margin-bottom: 0.35rem;
+        }
+
+        .file-cat {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1.15rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-view {
+            flex: 1;
+            text-align: center;
+            background: var(--primary);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.6rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-view:hover { background: var(--primary-hover); }
+
+        .btn-dl {
+            padding: 0.55rem 0.85rem;
+            border-radius: 0.6rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-dl:hover { border-color: var(--primary); color: var(--primary); }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            padding: 1.5rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 1000px;
+            height: 85vh;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            flex: 1;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+        }
+
+        .modal-body iframe { width: 100%; height: 100%; border: none; }
+        .modal-body img, .modal-body video { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .empty-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border-radius: 1rem;
+            border: 1px dashed var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
             <div>
-                <span class="text-xs font-bold tracking-wider uppercase text-blue-600">Ingeniería Electrónica · UMSA</span>
-                <h1 class="text-xl font-bold text-slate-900">Planta de Manufactura Flexible XK-335B</h1>
+                <span class="brand-tag">Ingeniería Electrónica · UMSA</span>
+                <h1>Planta-de-Entrenamiento-Proceso-de-Manufactura-xk-335b</h1>
             </div>
-            <div class="text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full" id="info-actualizacion">
-                Cargando inventario...
+            <div class="header-actions">
+                <span class="sync-badge" id="info-actualizacion">Cargando inventario...</span>
+                <button class="btn-icon" id="theme-btn" onclick="toggleTheme()">🌙 Modo Oscuro</button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-8">
-        <!-- Buscador -->
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-6">
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">Buscar en todo el repositorio</label>
-            <input type="text" id="buscador" placeholder="Buscar por nombre, extensión (.pdf, .dwg, .mwp, .pptx, .step) o categoría..." 
-                   class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+    <main>
+        <div class="tech-panel">
+            <div class="tech-header" onclick="toggleTechPanel()">
+                <span>⚙️ Arquitectura y Estaciones de la Planta XK-335B (Ver Ficha Técnica)</span>
+                <span id="tech-arrow">▼</span>
+            </div>
+            <div class="tech-content" id="tech-content">
+                <div class="station-box">
+                    <h4>1. Unidad de Transporte</h4>
+                    <p>Cinta transportadora lineal accionada por motor con sensores inductivos, capacitivos y ópticos de posicionamiento.</p>
+                </div>
+                <div class="station-box">
+                    <h4>2. Unidad de Alimentación</h4>
+                    <p>Almacén vertical de piezas cilíndricas con actuadores neumáticos de doble efecto y detección de nivel.</p>
+                </div>
+                <div class="station-box">
+                    <h4>3. Unidad de Ensamblaje</h4>
+                    <p>Manipulador neumático Pick &amp; Place para inserción de subcomponentes sobre la base principal.</p>
+                </div>
+                <div class="station-box">
+                    <h4>4. Unidad de Procesamiento</h4>
+                    <p>Estación de mecanizado/taladrado simulado con mesa indexadora rotativa y sujeción neumática.</p>
+                </div>
+                <div class="station-box">
+                    <h4>5. Unidad de Selección</h4>
+                    <p>Clasificación automática por material (metálico/no metálico) y color hacia rampas de salida.</p>
+                </div>
+                <div class="station-box">
+                    <h4>6. Control Distribuido &amp; Red PPI</h4>
+                    <p>Automatización modular gobernada mediante red maestra-esclava de PLCs Siemens S7-200.</p>
+                </div>
+            </div>
         </div>
 
-        <!-- Botones de Filtro Rápido por Carpeta -->
-        <div id="filtros-rapidos" class="flex flex-wrap gap-2 mb-8">
-            <button onclick="seleccionarCategoria('TODAS')" data-cat="TODAS"
-                class="btn-cat px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow-sm transition">
-                Todas las carpetas
-            </button>
+        <div class="search-card">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="buscador" class="search-input" placeholder="Buscar archivo por nombre, carpeta o extensión (.pdf, .dwg, .mwp, .pptx, .png)...">
+            </div>
         </div>
 
-        <!-- Cuadrícula de Archivos -->
-        <div id="lista-archivos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Se llena automáticamente desde datos.json -->
+        <div class="filters-bar" id="filtros-rapidos">
+            <button class="filter-btn active" data-cat="TODAS" onclick="seleccionarCategoria('TODAS')">Todas las carpetas</button>
         </div>
+
+        <div class="files-grid" id="lista-archivos"></div>
     </main>
 
+    <div class="modal-overlay" id="visor-modal" onclick="if(event.target === this) cerrarModal()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <strong id="modal-titulo">Vista Previa</strong>
+                <button class="btn-icon" onclick="cerrarModal()">✕ Cerrar</button>
+            </div>
+            <div class="modal-body" id="modal-contenido"></div>
+        </div>
+    </div>
     <script>
         let todosLosArchivos = [];
         let categoriaActiva = 'TODAS';
 
-        // Diccionario para mostrar nombres elegantes en la web
         const NOMBRES_CATEGORIAS = {
             'imagenes': 'Imágenes',
             'planos': 'Planos',
@@ -63,105 +486,133 @@
             return NOMBRES_CATEGORIAS[slug] || slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         }
 
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('theme-btn');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                btn.textContent = '🌙 Modo Oscuro';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                btn.textContent = '☀️ Modo Claro';
+            }
+        }
+
+        function toggleTechPanel() {
+            const panel = document.getElementById('tech-content');
+            const arrow = document.getElementById('tech-arrow');
+            panel.classList.toggle('open');
+            arrow.textContent = panel.classList.contains('open') ? '▲' : '▼';
+        }
+
+        function claseExtension(ext) {
+            if (['PDF'].includes(ext)) return 'ext-pdf';
+            if (['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF'].includes(ext)) return 'ext-img';
+            if (['DWG', 'DXF', 'STEP', 'STL', 'SLDPRT'].includes(ext)) return 'ext-cad';
+            if (['MWP', 'AWL', 'LAD'].includes(ext)) return 'ext-plc';
+            if (['DOC', 'DOCX', 'PPTX', 'XLSX'].includes(ext)) return 'ext-doc';
+            if (['MP4', 'WEBM', 'AVI'].includes(ext)) return 'ext-vid';
+            return 'ext-def';
+        }
+
+        function esPrevisualizable(ext) {
+            return ['PDF', 'PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'MP4', 'WEBM'].includes(ext);
+        }
+
+        function abrirVisor(ruta, nombre, ext) {
+            const modal = document.getElementById('visor-modal');
+            const cuerpo = document.getElementById('modal-contenido');
+            document.getElementById('modal-titulo').textContent = nombre;
+
+            if (ext === 'PDF') {
+                cuerpo.innerHTML = `<iframe src="${ruta}"></iframe>`;
+            } else if (['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF'].includes(ext)) {
+                cuerpo.innerHTML = `<img src="${ruta}" alt="${nombre}">`;
+            } else if (['MP4', 'WEBM'].includes(ext)) {
+                cuerpo.innerHTML = `<video src="${ruta}" controls autoplay></video>`;
+            }
+            modal.classList.add('active');
+        }
+
+        function cerrarModal() {
+            const modal = document.getElementById('visor-modal');
+            modal.classList.remove('active');
+            document.getElementById('modal-contenido').innerHTML = '';
+        }
+
         async function cargarDatos() {
             try {
                 const res = await fetch('datos.json');
                 const data = await res.json();
                 todosLosArchivos = data.archivos;
 
-                document.getElementById('info-actualizacion').textContent = 
-                    `${data.total} archivos · Sincronizado: ${data.actualizado.split('T')[0]}`;
+                document.getElementById('info-actualizacion').textContent =
+                    `${data.total} archivos · Sync: ${data.actualizado.split('T')[0]}`;
 
-                // Crear botones para las 7 categorías (o las que tengan archivos)
-                const contenedorBotones = document.getElementById('filtros-rapidos');
+                const barra = document.getElementById('filtros-rapidos');
                 Object.keys(NOMBRES_CATEGORIAS).forEach(slug => {
-                    const cantidad = todosLosArchivos.filter(a => a.categoria === slug).length;
+                    const count = todosLosArchivos.filter(a => a.categoria === slug).length;
                     const btn = document.createElement('button');
-                    btn.onclick = () => seleccionarCategoria(slug);
+                    btn.className = 'filter-btn';
                     btn.dataset.cat = slug;
-                    btn.className = 'btn-cat px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 transition';
-                    btn.textContent = `${NOMBRES_CATEGORIAS[slug]} (${cantidad})`;
-                    contenedorBotones.appendChild(btn);
+                    btn.textContent = `${NOMBRES_CATEGORIAS[slug]} (${count})`;
+                    btn.onclick = () => seleccionarCategoria(slug);
+                    barra.appendChild(btn);
                 });
 
                 renderizar(todosLosArchivos);
             } catch (e) {
-                document.getElementById('lista-archivos').innerHTML = 
-                    `<div class="col-span-3 bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl text-center">
-                        Aún no se ha generado <strong>datos.json</strong>. Sube tus carpetas a GitHub y despliega en Cloudflare Pages.
-                    </div>`;
+                document.getElementById('lista-archivos').innerHTML =
+                    `<div class="empty-msg">No se pudo cargar datos.json.</div>`;
             }
         }
 
         function seleccionarCategoria(cat) {
             categoriaActiva = cat;
-            document.querySelectorAll('.btn-cat').forEach(btn => {
-                if (btn.dataset.cat === cat) {
-                    btn.className = 'btn-cat px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow-sm transition';
-                } else {
-                    btn.className = 'btn-cat px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 transition';
-                }
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.cat === cat);
             });
             filtrar();
-        }
-
-        function colorExtension(ext) {
-            const colores = {
-                'PDF': 'bg-red-100 text-red-700',
-                'DOCX': 'bg-blue-100 text-blue-700',
-                'DOC': 'bg-blue-100 text-blue-700',
-                'PPTX': 'bg-orange-100 text-orange-700',
-                'DWG': 'bg-amber-100 text-amber-800',
-                'DXF': 'bg-amber-100 text-amber-800',
-                'STEP': 'bg-cyan-100 text-cyan-800',
-                'STL': 'bg-cyan-100 text-cyan-800',
-                'MWP': 'bg-emerald-100 text-emerald-700',
-                'PNG': 'bg-indigo-100 text-indigo-700',
-                'JPG': 'bg-indigo-100 text-indigo-700',
-                'JPEG': 'bg-indigo-100 text-indigo-700',
-                'MP4': 'bg-purple-100 text-purple-700'
-            };
-            return colores[ext] || 'bg-slate-100 text-slate-700';
         }
 
         function renderizar(lista) {
             const contenedor = document.getElementById('lista-archivos');
             if (lista.length === 0) {
-                contenedor.innerHTML = `<p class="text-slate-500 col-span-3 text-center py-10">No hay archivos en esta categoría o búsqueda.</p>`;
+                contenedor.innerHTML = `<div class="empty-msg">No se encontraron archivos en esta categoría o búsqueda.</div>`;
                 return;
             }
 
-            contenedor.innerHTML = lista.map(archivo => `
-                <div class="bg-white p-5 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center gap-2 mb-3">
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-md ${colorExtension(archivo.extension)}">${archivo.extension}</span>
-                            <span class="text-xs text-slate-400">${archivo.tamanoKB} KB · ${archivo.fecha}</span>
+            contenedor.innerHTML = lista.map(a => {
+                const botonPrincipal = esPrevisualizable(a.extension)
+                    ? `<button class="btn-view" onclick="abrirVisor('${a.ruta}', '${a.nombre.replace(/'/g, "\\'")}', '${a.extension}')">👁️ Vista Previa</button>`
+                    : `<a href="${a.ruta}" target="_blank" class="btn-view">↗ Abrir Archivo</a>`;
+
+                return `
+                    <div class="file-card">
+                        <div>
+                            <div class="card-top">
+                                <span class="ext-badge ${claseExtension(a.extension)}">${a.extension}</span>
+                                <span class="file-meta">${a.tamanoKB} KB · ${a.fecha}</span>
+                            </div>
+                            <div class="file-title">${a.nombre}</div>
+                            <div class="file-cat">📁 ${formatearCategoria(a.categoria)}</div>
                         </div>
-                        <h3 class="font-semibold text-slate-900 break-all mb-1">${archivo.nombre}</h3>
-                        <p class="text-xs font-medium text-blue-600 mb-4">${formatearCategoria(archivo.categoria)}</p>
+                        <div class="card-actions">
+                            ${botonPrincipal}
+                            <a href="${a.ruta}" download class="btn-dl">⬇ Descargar</a>
+                        </div>
                     </div>
-                    <div class="flex gap-2 pt-3 border-t border-slate-100">
-                        <a href="${archivo.ruta}" target="_blank" class="flex-1 text-center text-sm font-medium bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
-                            Ver / Abrir
-                        </a>
-                        <a href="${archivo.ruta}" download class="px-3 py-2 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition">
-                            Descargar
-                        </a>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function filtrar() {
-            const texto = document.getElementById('buscador').value.toLowerCase();
+            const q = document.getElementById('buscador').value.toLowerCase();
             const filtrados = todosLosArchivos.filter(a => {
-                const nombreCat = formatearCategoria(a.categoria).toLowerCase();
-                const coincideTexto = a.nombre.toLowerCase().includes(texto) || 
-                                      nombreCat.includes(texto) || 
-                                      a.extension.toLowerCase().includes(texto);
-                const coincideCat = categoriaActiva === 'TODAS' || a.categoria === categoriaActiva;
-                return coincideTexto && coincideCat;
+                const catNombre = formatearCategoria(a.categoria).toLowerCase();
+                const matchTexto = a.nombre.toLowerCase().includes(q) || catNombre.includes(q) || a.extension.toLowerCase().includes(q);
+                const matchCat = categoriaActiva === 'TODAS' || a.categoria === categoriaActiva;
+                return matchTexto && matchCat;
             });
             renderizar(filtrados);
         }
