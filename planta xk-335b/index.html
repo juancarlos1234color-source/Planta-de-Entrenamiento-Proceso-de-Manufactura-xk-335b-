@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planta XK-335B | Repositorio Técnico - UMSA</title>
+    <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Encabezado -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <span class="text-xs font-bold tracking-wider uppercase text-blue-600">Ingeniería Electrónica · UMSA</span>
+                <h1 class="text-xl font-bold text-slate-900">Planta de Manufactura Flexible XK-335B</h1>
+            </div>
+            <div class="text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full" id="info-actualizacion">
+                Cargando inventario...
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Buscador -->
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-6">
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">Buscar en todo el repositorio</label>
+            <input type="text" id="buscador" placeholder="Buscar por nombre, extensión (.pdf, .dwg, .mwp, .pptx, .step) o categoría..." 
+                   class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <!-- Botones de Filtro Rápido por Carpeta -->
+        <div id="filtros-rapidos" class="flex flex-wrap gap-2 mb-8">
+            <button onclick="seleccionarCategoria('TODAS')" data-cat="TODAS"
+                class="btn-cat px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow-sm transition">
+                Todas las carpetas
+            </button>
+        </div>
+
+        <!-- Cuadrícula de Archivos -->
+        <div id="lista-archivos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Se llena automáticamente desde datos.json -->
+        </div>
+    </main>
+
+    <script>
+        let todosLosArchivos = [];
+        let categoriaActiva = 'TODAS';
+
+        // Diccionario para mostrar nombres elegantes en la web
+        const NOMBRES_CATEGORIAS = {
+            'imagenes': 'Imágenes',
+            'planos': 'Planos',
+            'simulaciones': 'Simulaciones',
+            'gemelos-digitales': 'Gemelos Digitales',
+            'hojas-tecnicas': 'Hojas Técnicas',
+            'presentaciones': 'Presentaciones',
+            'documentos-entregables': 'Documentos Entregables'
+        };
+
+        function formatearCategoria(slug) {
+            return NOMBRES_CATEGORIAS[slug] || slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        async function cargarDatos() {
+            try {
+                const res = await fetch('datos.json');
+                const data = await res.json();
+                todosLosArchivos = data.archivos;
+
+                document.getElementById('info-actualizacion').textContent = 
+                    `${data.total} archivos · Sincronizado: ${data.actualizado.split('T')[0]}`;
+
+                // Crear botones para las 7 categorías (o las que tengan archivos)
+                const contenedorBotones = document.getElementById('filtros-rapidos');
+                Object.keys(NOMBRES_CATEGORIAS).forEach(slug => {
+                    const cantidad = todosLosArchivos.filter(a => a.categoria === slug).length;
+                    const btn = document.createElement('button');
+                    btn.onclick = () => seleccionarCategoria(slug);
+                    btn.dataset.cat = slug;
+                    btn.className = 'btn-cat px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 transition';
+                    btn.textContent = `${NOMBRES_CATEGORIAS[slug]} (${cantidad})`;
+                    contenedorBotones.appendChild(btn);
+                });
+
+                renderizar(todosLosArchivos);
+            } catch (e) {
+                document.getElementById('lista-archivos').innerHTML = 
+                    `<div class="col-span-3 bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl text-center">
+                        Aún no se ha generado <strong>datos.json</strong>. Sube tus carpetas a GitHub y despliega en Cloudflare Pages.
+                    </div>`;
+            }
+        }
+
+        function seleccionarCategoria(cat) {
+            categoriaActiva = cat;
+            document.querySelectorAll('.btn-cat').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'btn-cat px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'btn-cat px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 transition';
+                }
+            });
+            filtrar();
+        }
+
+        function colorExtension(ext) {
+            const colores = {
+                'PDF': 'bg-red-100 text-red-700',
+                'DOCX': 'bg-blue-100 text-blue-700',
+                'DOC': 'bg-blue-100 text-blue-700',
+                'PPTX': 'bg-orange-100 text-orange-700',
+                'DWG': 'bg-amber-100 text-amber-800',
+                'DXF': 'bg-amber-100 text-amber-800',
+                'STEP': 'bg-cyan-100 text-cyan-800',
+                'STL': 'bg-cyan-100 text-cyan-800',
+                'MWP': 'bg-emerald-100 text-emerald-700',
+                'PNG': 'bg-indigo-100 text-indigo-700',
+                'JPG': 'bg-indigo-100 text-indigo-700',
+                'JPEG': 'bg-indigo-100 text-indigo-700',
+                'MP4': 'bg-purple-100 text-purple-700'
+            };
+            return colores[ext] || 'bg-slate-100 text-slate-700';
+        }
+
+        function renderizar(lista) {
+            const contenedor = document.getElementById('lista-archivos');
+            if (lista.length === 0) {
+                contenedor.innerHTML = `<p class="text-slate-500 col-span-3 text-center py-10">No hay archivos en esta categoría o búsqueda.</p>`;
+                return;
+            }
+
+            contenedor.innerHTML = lista.map(archivo => `
+                <div class="bg-white p-5 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center gap-2 mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md ${colorExtension(archivo.extension)}">${archivo.extension}</span>
+                            <span class="text-xs text-slate-400">${archivo.tamanoKB} KB · ${archivo.fecha}</span>
+                        </div>
+                        <h3 class="font-semibold text-slate-900 break-all mb-1">${archivo.nombre}</h3>
+                        <p class="text-xs font-medium text-blue-600 mb-4">${formatearCategoria(archivo.categoria)}</p>
+                    </div>
+                    <div class="flex gap-2 pt-3 border-t border-slate-100">
+                        <a href="${archivo.ruta}" target="_blank" class="flex-1 text-center text-sm font-medium bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                            Ver / Abrir
+                        </a>
+                        <a href="${archivo.ruta}" download class="px-3 py-2 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition">
+                            Descargar
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filtrar() {
+            const texto = document.getElementById('buscador').value.toLowerCase();
+            const filtrados = todosLosArchivos.filter(a => {
+                const nombreCat = formatearCategoria(a.categoria).toLowerCase();
+                const coincideTexto = a.nombre.toLowerCase().includes(texto) || 
+                                      nombreCat.includes(texto) || 
+                                      a.extension.toLowerCase().includes(texto);
+                const coincideCat = categoriaActiva === 'TODAS' || a.categoria === categoriaActiva;
+                return coincideTexto && coincideCat;
+            });
+            renderizar(filtrados);
+        }
+
+        document.getElementById('buscador').addEventListener('input', filtrar);
+        cargarDatos();
+    </script>
+</body>
+</html>
