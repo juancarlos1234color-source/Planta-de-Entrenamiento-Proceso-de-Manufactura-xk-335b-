@@ -1,7 +1,7 @@
 {
-  "name": "planta xk335b",
+  "name": "planta-xk335b",
   "version": "1.0.0",
   "scripts": {
-    "build": "node generar-indice.js"
+    "build": "node generar-index.js"
   }
 }
